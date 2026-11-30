@@ -1,11 +1,15 @@
-
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import useAutenticacao from '../hooks/useAutenticacao'
+import { obterMensagemErro } from '../servicos/erros'
+import { destinoSeguro } from '../utils/navegacao'
 
 function Login() {
   const { entrar } = useAutenticacao()
   const navigate = useNavigate()
+  const [parametros] = useSearchParams()
+
+  const voltarPara = destinoSeguro(parametros.get('voltarPara'))
 
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -20,12 +24,13 @@ function Login() {
 
     try {
       await entrar(email, senha)
-      navigate('/')
+      navigate(voltarPara, { replace: true })
     } catch (error) {
       setErro(
-        error.response?.data?.mensagem ||
-        error.response?.data?.message ||
-        'Não foi possível realizar o login. Confira seu e-mail e sua senha.'
+        obterMensagemErro(
+          error,
+          'Não foi possível entrar. Confira seu e-mail e sua senha.',
+        ),
       )
     } finally {
       setEnviando(false)
@@ -40,16 +45,15 @@ function Login() {
         </Link>
 
         <div className="login-card">
-          <div className="login-icone">▣</div>
+          <div className="login-icone" aria-hidden="true">▣</div>
 
-          <span className="login-etiqueta">
-            ÁREA ADMINISTRATIVA
-          </span>
+          <span className="login-etiqueta">ÁREA DO JOGADOR</span>
 
           <h1>Bem-vindo de volta!</h1>
 
           <p className="login-descricao">
-            Entre com suas credenciais para acessar o RetroGames.
+            Entre com o seu e-mail e a sua senha para comprar e acompanhar
+            os seus pedidos.
           </p>
 
           <form onSubmit={handleSubmit}>
@@ -95,7 +99,12 @@ function Login() {
           </form>
 
           <p className="login-aviso">
-            Acesso exclusivo para administradores.
+            Ainda não tem conta?{' '}
+            <Link
+              to={`/cadastro?voltarPara=${encodeURIComponent(voltarPara)}`}
+            >
+              Cadastre-se
+            </Link>
           </p>
         </div>
       </section>

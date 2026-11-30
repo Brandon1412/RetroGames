@@ -13,19 +13,17 @@ function RotaProtegida({ children, apenasAdministrador = false }) {
   if (carregando) {
     return (
       <div className="estado" role="status">
-        <p>VERIFICANDO ACESSO...</p>
+        <div className="carregamento"></div>
+        <p>Verificando sessão...</p>
       </div>
     )
   }
 
   if (!estaAutenticado) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location }}
-      />
-    )
+    // Depois do login, o usuário volta para onde estava (?voltarPara=).
+    const voltarPara = encodeURIComponent(location.pathname + location.search)
+
+    return <Navigate to={`/login?voltarPara=${voltarPara}`} replace />
   }
 
   if (apenasAdministrador && !ehAdministrador) {

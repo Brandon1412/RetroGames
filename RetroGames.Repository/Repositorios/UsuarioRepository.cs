@@ -1,10 +1,11 @@
 ﻿using Dapper;
 using RetroGames.Model.Model;
 using RetroGames.Repository.Conexao;
+using RetroGames.Repository.Interfaces;
 
 namespace RetroGames.Repository.Repositorios;
 
-public class UsuarioRepository
+public class UsuarioRepository : IUsuarioRepository
 {
     private readonly MySqlConnectionFactory _factory;
 
@@ -70,7 +71,6 @@ public class UsuarioRepository
             """,
             usuario);
     }
-
     public async Task<int> AtualizarSenhaAsync(
         int idUsuario,
         string senhaHash)
@@ -90,3 +90,5 @@ public class UsuarioRepository
             });
     }
 }
+
+

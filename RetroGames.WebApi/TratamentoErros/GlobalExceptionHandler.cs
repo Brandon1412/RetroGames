@@ -21,6 +21,11 @@ public class GlobalExceptionHandler : IExceptionHandler
     {
         var (statusCode, responseCode, message) = exception switch
         {
+            BusinessRuleException regra =>
+                (regra.Erro.StatusHttp,
+                 regra.Erro.Codigo,
+                 regra.Message),
+
             KeyNotFoundException =>
                 (StatusCodes.Status404NotFound,
                  ResponseCodes.NAO_ENCONTRADO,

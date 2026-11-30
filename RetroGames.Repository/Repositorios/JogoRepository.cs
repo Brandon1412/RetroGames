@@ -9,10 +9,14 @@ namespace RetroGames.Repository.Repositorios;
 public class JogoRepository : IJogoRepository
 {
     private readonly MySqlConnectionFactory _connectionFactory;
+    private readonly IUnidadeDeTrabalho _unidadeDeTrabalho;
 
-    public JogoRepository(MySqlConnectionFactory connectionFactory)
+    public JogoRepository(
+        MySqlConnectionFactory connectionFactory,
+        IUnidadeDeTrabalho unidadeDeTrabalho)
     {
         _connectionFactory = connectionFactory;
+        _unidadeDeTrabalho = unidadeDeTrabalho;
     }
 
     private const string SqlBase = """
@@ -56,6 +60,41 @@ public class JogoRepository : IJogoRepository
         }
 
         return jogo;
+    }
+
+    public async Task<List<Jogo>> ObterPorIdsAsync(List<int> ids)
+    {
+        if (ids.Count == 0)
+            return new List<Jogo>();
+
+        using var escopo = _unidadeDeTrabalho.AbrirConexao();
+
+        var jogos = await escopo.Conexao.QueryAsync<Jogo>(
+            SqlBase + " WHERE co_seq_jogo IN @Ids;",
+            new { Ids = ids },
+            escopo.Transacao);
+
+        return jogos.ToList();
+    }
+
+    public async Task<bool> BaixarEstoqueAsync(int idJogo, int quantidade)
+    {
+        // A condicao no WHERE impede estoque negativo mesmo com dois
+        // pedidos simultaneos para o ultimo exemplar.
+        using var escopo = _unidadeDeTrabalho.AbrirConexao();
+
+        var linhas = await escopo.Conexao.ExecuteAsync(
+            """
+            UPDATE tb_jogo
+            SET qt_estoque = qt_estoque - @Quantidade
+            WHERE co_seq_jogo = @IdJogo
+              AND st_ativo = TRUE
+              AND qt_estoque >= @Quantidade;
+            """,
+            new { IdJogo = idJogo, Quantidade = quantidade },
+            escopo.Transacao);
+
+        return linhas > 0;
     }
 
     public async Task<bool> ExistePlataformaAtivaAsync(int id)

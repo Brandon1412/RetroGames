@@ -1,18 +1,18 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using RetroGames.Model.Model;
 using RetroGames.Model.Constantes;
-using RetroGames.Repository.Repositorios;
+using RetroGames.Repository.Interfaces;
 using RetroGames.Services.Excecoes;
 
 namespace RetroGames.Services.Servicos;
 
 public class AutenticacaoService
 {
-    private readonly UsuarioRepository _repository;
+    private readonly IUsuarioRepository _repository;
     private readonly IPasswordHasher<Usuario> _hasher;
 
     public AutenticacaoService(
-        UsuarioRepository repository,
+        IUsuarioRepository repository,
         IPasswordHasher<Usuario> hasher)
     {
         _repository = repository;
@@ -33,6 +33,46 @@ public class AutenticacaoService
 
         if (resultado == PasswordVerificationResult.Failed)
             return null;
+
+        return usuario;
+    }
+
+    /// <summary>
+    /// C01: cadastra um cliente (usuario ativo, perfil Cliente, senha em hash).
+    /// Devolve o usuario criado para que a API ja inicie a sessao.
+    /// </summary>
+    public async Task<Usuario> CadastrarClienteAsync(
+        string nome,
+        string email,
+        string senha)
+    {
+        if (string.IsNullOrWhiteSpace(nome))
+            throw new ArgumentException("Informe o nome.");
+
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Informe o e-mail.");
+
+        if (string.IsNullOrWhiteSpace(senha) || senha.Length < 8)
+            throw new ArgumentException(
+                "A senha deve possuir pelo menos 8 caracteres.");
+
+        var emailNormalizado = email.Trim();
+
+        var existente = await _repository.ObterPorEmailAsync(emailNormalizado);
+
+        if (existente != null)
+            throw new BusinessRuleException(BusinessErrors.EMAIL_JA_CADASTRADO);
+
+        var usuario = new Usuario
+        {
+            Nome = nome.Trim(),
+            Email = emailNormalizado,
+            Ativo = true,
+            IdPerfil = PerfilIds.Cliente
+        };
+
+        usuario.SenhaHash = _hasher.HashPassword(usuario, senha);
+        usuario.Id = await _repository.InserirAsync(usuario);
 
         return usuario;
     }

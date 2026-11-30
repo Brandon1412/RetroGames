@@ -65,4 +65,39 @@ export const autenticacaoApi = {
 
   alterarMinhaSenha: (dados) =>
     api.post('/Autenticacao/minha-senha', dados),
+
+  // C01: cria o cliente e jÃ¡ inicia a sessÃ£o dele.
+  cadastrar: (dados) =>
+    api.post('/Autenticacao/cadastrar', dados).then(extrairDados),
+}
+
+export const pedidoApi = {
+  // C04: o preÃ§o nÃ£o Ã© enviado; a API usa o preÃ§o do banco.
+  finalizar: (itens) =>
+    api.post('/Pedido', { itens }).then(extrairDados),
+
+  // C05
+  meus: () =>
+    api.get('/Pedido/meus').then(extrairDados),
+}
+
+
+export const atendimentoApi = {
+  meus: () =>
+    api.get('/Atendimento/meus').then(extrairDados),
+
+  listarTodos: () =>
+    api.get('/Atendimento/admin').then(extrairDados),
+
+  buscarPorId: (id) =>
+    api.get(`/Atendimento/${id}`).then(extrairDados),
+
+  criar: (dados) =>
+    api.post('/Atendimento', dados).then(extrairDados),
+
+  enviar: (id, mensagem) =>
+    api.post(`/Atendimento/${id}/mensagens`, { mensagem }).then(extrairDados),
+
+  encerrar: (id) =>
+    api.patch(`/Atendimento/admin/${id}/encerrar`).then(extrairDados),
 }

@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Model.Constantes;
+using RetroGames.Model.Model;
 using RetroGames.Services.Servicos;
 using RetroGames.WebApi.ApiModels.Autenticacao;
+using RetroGames.WebApi.ApiModels.Respostas;
 
 namespace RetroGames.WebApi.Controllers;
 
@@ -48,29 +50,7 @@ public class AutenticacaoController : ControllerBase
             });
         }
 
-        var perfil = usuario.IdPerfil == PerfilIds.Administrador
-            ? "Administrador"
-            : "Cliente";
-
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
-            new(ClaimTypes.Name, usuario.Nome),
-            new(ClaimTypes.Email, usuario.Email),
-            new(ClaimTypes.Role, perfil)
-        };
-
-        var identidade = new ClaimsIdentity(
-            claims,
-            CookieAuthenticationDefaults.AuthenticationScheme
-        );
-
-        var principal = new ClaimsPrincipal(identidade);
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            principal
-        );
+        var perfil = await IniciarSessaoAsync(usuario);
 
         return Ok(new
         {
@@ -84,6 +64,33 @@ public class AutenticacaoController : ControllerBase
                 Perfil = perfil
             }
         });
+    }
+
+    // POST: api/Autenticacao/cadastrar
+    // C01: cria o cliente e ja inicia a sessao dele.
+    [HttpPost("cadastrar")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Cadastrar(
+        [FromBody] CadastrarClienteRequest request)
+    {
+        var usuario = await _autenticacaoService.CadastrarClienteAsync(
+            request.Nome,
+            request.Email,
+            request.Senha);
+
+        var perfil = await IniciarSessaoAsync(usuario);
+
+        return StatusCode(
+            StatusCodes.Status201Created,
+            ApiResponse<UsuarioResponse>.Sucesso(
+                new UsuarioResponse
+                {
+                    Id = usuario.Id,
+                    Nome = usuario.Nome,
+                    Email = usuario.Email,
+                    Perfil = perfil
+                },
+                "Cadastro realizado com sucesso."));
     }
 
     [HttpPost("logout")]
@@ -119,6 +126,34 @@ public class AutenticacaoController : ControllerBase
             mensagem = "Usuário autenticado.",
             usuario
         });
+    }
+
+    // Grava o cookie de sessao (HttpOnly) e devolve o nome do perfil.
+    private async Task<string> IniciarSessaoAsync(Usuario usuario)
+    {
+        var perfil = usuario.IdPerfil == PerfilIds.Administrador
+            ? "Administrador"
+            : "Cliente";
+
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+            new(ClaimTypes.Name, usuario.Nome),
+            new(ClaimTypes.Email, usuario.Email),
+            new(ClaimTypes.Role, perfil)
+        };
+
+        var identidade = new ClaimsIdentity(
+            claims,
+            CookieAuthenticationDefaults.AuthenticationScheme
+        );
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identidade)
+        );
+
+        return perfil;
     }
 
     [HttpPost("minha-senha")]

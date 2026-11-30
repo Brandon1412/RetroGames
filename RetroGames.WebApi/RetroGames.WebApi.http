@@ -1,6 +1,26 @@
-@RetroGames.WebApi_HostAddress = http://localhost:5267
+@host = http://localhost:5267
 
-GET {{RetroGames.WebApi_HostAddress}}/weatherforecast/
+### Catalogo publico
+GET {{host}}/api/Jogo
 Accept: application/json
 
-###
+### Cadastro de cliente (ja inicia a sessao)
+POST {{host}}/api/Autenticacao/cadastrar
+Content-Type: application/json
+
+{ "nome": "Ana Souza", "email": "ana@exemplo.com", "senha": "senha1234" }
+
+### Login
+POST {{host}}/api/Autenticacao/login
+Content-Type: application/json
+
+{ "email": "ana@exemplo.com", "senha": "senha1234" }
+
+### Finalizar compra (precisa de sessao: use o mesmo cookie do login)
+POST {{host}}/api/Pedido
+Content-Type: application/json
+
+{ "itens": [ { "idJogo": 1, "quantidade": 2 } ] }
+
+### Meus pedidos
+GET {{host}}/api/Pedido/meus

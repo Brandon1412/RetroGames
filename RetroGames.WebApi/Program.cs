@@ -1,8 +1,7 @@
-
+﻿
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Model.Model;
@@ -17,6 +16,7 @@ using RetroGames.WebApi.Services;
 using RetroGames.WebApi.TratamentoErros;
 using RetroGames.WebApi.Validadores.Plataformas;
 using RetroGames.WebApi.Validadores.Jogos;
+using RetroGames.WebApi.Validadores.Pedidos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,8 +64,18 @@ builder.Services.AddScoped<ICondicaoJogoRepository>(sp =>
 
 builder.Services.AddScoped<CondicaoJogoService>();
 
-builder.Services.AddScoped<UsuarioRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<AutenticacaoService>();
+
+// Modulo de Compras: a transacao e controlada pelo Service
+// (IUnidadeDeTrabalho) e os Repositories participam dela.
+builder.Services.AddScoped<IUnidadeDeTrabalho, UnidadeDeTrabalho>();
+builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
+builder.Services.AddScoped<IItemPedidoRepository, ItemPedidoRepository>();
+builder.Services.AddScoped<ISituacaoPedidoRepository, SituacaoPedidoRepository>();
+builder.Services.AddScoped<PedidoService>();
+builder.Services.AddScoped<IAtendimentoRepository, AtendimentoRepository>();
+builder.Services.AddScoped<AtendimentoService>();
 
 builder.Services.AddScoped<
     IPasswordHasher<Usuario>,
@@ -78,31 +88,13 @@ builder.Services.AddScoped<
     UsuarioAtualService>();
 
 // =====================================================
-// CONFIGURACAO DE HTTPS E PROXY
-// =====================================================
-
-// Permite que a API reconheca HTTPS quando estiver
-// hospedada atras de um proxy reverso.
-
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders =
-        ForwardedHeaders.XForwardedFor |
-        ForwardedHeaders.XForwardedProto;
-
-    // Necessario em alguns servicos de hospedagem
-    // que utilizam proxy reverso.
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
-});
-
-// =====================================================
 // CONFIGURACAO DE CORS
 // =====================================================
 
+// Execucao local: o front-end (Vite) roda em http://localhost:5173.
 var origemFrontend = builder.Configuration[
     "Frontend:Origin"]
-    ?? "https://brandon1412.github.io";
+    ?? "http://localhost:5173";
 
 builder.Services.AddCors(options =>
 {
@@ -129,15 +121,10 @@ builder.Services
 
         options.Cookie.HttpOnly = true;
 
-        // Em producao, permite cookies entre origens.
-        // Em desenvolvimento, permite funcionar localmente.
-        options.Cookie.SameSite = builder.Environment.IsDevelopment()
-            ? SameSiteMode.Lax
-            : SameSiteMode.None;
-
-        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
+        // Execucao local (HTTP): localhost:5173 e localhost:5267 sao o
+        // mesmo site para o navegador, entao Lax basta.
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 
         options.Cookie.IsEssential = true;
 
@@ -198,6 +185,10 @@ builder.Services
     .AddValidatorsFromAssemblyContaining<
         JogoRequestValidator>();
 
+builder.Services
+    .AddValidatorsFromAssemblyContaining<
+        PedidoRequestValidator>();
+
 // =====================================================
 // CONFIGURACAO DOS CONTROLLERS
 // =====================================================
@@ -241,8 +232,6 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.UseForwardedHeaders();
-
 app.UseExceptionHandler();
 
 // Documentacao da API somente em desenvolvimento.
@@ -251,8 +240,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowAnonymous();
 }
 
-// Redireciona HTTP para HTTPS.
-app.UseHttpsRedirection();
+// No perfil local "http" nao ha HTTPS; o redirecionamento
+// quebraria o proxy do Vite. Fica ligado apenas fora do desenvolvimento.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // CORS precisa ser aplicado antes da autenticacao.
 app.UseCors("Frontend");
@@ -287,3 +280,4 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+

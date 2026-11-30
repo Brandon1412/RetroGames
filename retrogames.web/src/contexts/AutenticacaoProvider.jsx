@@ -47,6 +47,19 @@ function AutenticacaoProvider({ children }) {
     return usuarioAutenticado
   }
 
+  // C01: o cadastro já inicia a sessão (a API grava o cookie).
+  const cadastrar = async (nome, email, senha) => {
+    const usuarioCadastrado = await autenticacaoApi.cadastrar({
+      nome,
+      email,
+      senha,
+    })
+
+    setUsuario(usuarioCadastrado)
+
+    return usuarioCadastrado
+  }
+
   const sair = async () => {
     try {
       await autenticacaoApi.sair()
@@ -68,6 +81,7 @@ function AutenticacaoProvider({ children }) {
         estaAutenticado,
         ehAdministrador,
         entrar,
+        cadastrar,
         sair,
       }}
     >

@@ -3,14 +3,20 @@ import Layout from './layouts/Layout'
 import Catalogo from './pages/Catalogo'
 import DetalheJogo from './pages/DetalheJogo'
 import Login from './pages/Login'
+import Cadastro from './pages/Cadastro'
+import Carrinho from './pages/Carrinho'
+import MeusPedidos from './pages/MeusPedidos'
 import NaoEncontrada from './pages/NaoEncontrada'
 import PainelAdmin from './pages/PainelAdmin'
 import GerenciarPlataformas from './pages/GerenciarPlataformas'
 import GerenciarJogos from './pages/GerenciarJogos'
 import GerenciarAdministradores from './pages/GerenciarAdministradores'
 import AlterarMinhaSenha from './pages/AlterarMinhaSenha'
+import MeusAtendimentos from './pages/MeusAtendimentos'
+import AtendimentosAdmin from './pages/AtendimentosAdmin'
 import RotaProtegida from './components/RotaProtegida'
 import './App.css'
+import './loja.css'
 
 function App() {
   return (
@@ -19,7 +25,27 @@ function App() {
         {/* Paginas publicas */}
         <Route path="/" element={<Catalogo />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/cadastro" element={<Cadastro />} />
         <Route path="/jogos/:id" element={<DetalheJogo />} />
+
+        {/* Compras: exigem sessao (sem login, vai ao Login e volta depois) */}
+        <Route
+          path="/carrinho"
+          element={
+            <RotaProtegida>
+              <Carrinho />
+            </RotaProtegida>
+          }
+        />
+
+        <Route
+          path="/meus-pedidos"
+          element={
+            <RotaProtegida>
+              <MeusPedidos />
+            </RotaProtegida>
+          }
+        />
 
         {/* Painel administrativo */}
         <Route
@@ -71,6 +97,23 @@ function App() {
           }
         />
 
+        <Route
+          path="/atendimentos"
+          element={
+            <RotaProtegida>
+              <MeusAtendimentos />
+            </RotaProtegida>
+          }
+        />
+
+        <Route
+          path="/admin/atendimentos"
+          element={
+            <RotaProtegida apenasAdministrador>
+              <AtendimentosAdmin />
+            </RotaProtegida>
+          }
+        />
         <Route path="*" element={<NaoEncontrada />} />
       </Route>
     </Routes>
@@ -78,3 +121,4 @@ function App() {
 }
 
 export default App
+
