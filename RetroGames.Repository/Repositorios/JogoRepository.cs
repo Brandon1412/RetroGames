@@ -24,6 +24,8 @@ public class JogoRepository : IJogoRepository
             co_seq_jogo AS Id,
             no_jogo AS Nome,
             ds_jogo AS Descricao,
+            ds_sinopse AS Sinopse,
+            ds_capa AS Capa,
             nu_ano_lancamento AS AnoLancamento,
             vl_preco AS Preco,
             qt_estoque AS Estoque,
@@ -154,6 +156,8 @@ public class JogoRepository : IJogoRepository
                 (
                     no_jogo,
                     ds_jogo,
+                    ds_sinopse,
+                    ds_capa,
                     nu_ano_lancamento,
                     vl_preco,
                     qt_estoque,
@@ -165,6 +169,8 @@ public class JogoRepository : IJogoRepository
                 (
                     @Nome,
                     @Descricao,
+                    @Sinopse,
+                    @Capa,
                     @AnoLancamento,
                     @Preco,
                     @Estoque,
@@ -207,6 +213,8 @@ public class JogoRepository : IJogoRepository
                 SET
                     no_jogo = @Nome,
                     ds_jogo = @Descricao,
+                    ds_sinopse = @Sinopse,
+                    ds_capa = @Capa,
                     nu_ano_lancamento = @AnoLancamento,
                     vl_preco = @Preco,
                     qt_estoque = @Estoque,

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import useAutenticacao from '../hooks/useAutenticacao'
 import { obterMensagemErro } from '../servicos/erros'
 import { destinoSeguro } from '../utils/navegacao'
+import { IconeMarca } from '../components/Marca'
 
 function Login() {
   const { entrar } = useAutenticacao()
@@ -41,24 +42,23 @@ function Login() {
     <main className="login-pagina">
       <section className="login-container">
         <Link to="/" className="login-voltar">
-          ← VOLTAR PARA A LOJA
+          ← Voltar para a loja
         </Link>
 
         <div className="login-card">
-          <div className="login-icone" aria-hidden="true">▣</div>
+          <div className="login-icone" aria-hidden="true">
+            <IconeMarca />
+          </div>
 
-          <span className="login-etiqueta">ÁREA DO JOGADOR</span>
-
-          <h1>Bem-vindo de volta!</h1>
+          <h1>Entrar na sua conta</h1>
 
           <p className="login-descricao">
-            Entre com o seu e-mail e a sua senha para comprar e acompanhar
-            os seus pedidos.
+            Use seu e-mail e sua senha para comprar e acompanhar seus pedidos.
           </p>
 
           <form onSubmit={handleSubmit}>
             <div className="login-campo">
-              <label htmlFor="email">E-MAIL</label>
+              <label htmlFor="email">E-mail</label>
               <input
                 id="email"
                 type="email"
@@ -71,7 +71,7 @@ function Login() {
             </div>
 
             <div className="login-campo">
-              <label htmlFor="senha">SENHA</label>
+              <label htmlFor="senha">Senha</label>
               <input
                 id="senha"
                 type="password"
@@ -94,7 +94,7 @@ function Login() {
               type="submit"
               disabled={enviando}
             >
-              {enviando ? 'ENTRANDO...' : 'ENTRAR'}
+              {enviando ? 'Entrando...' : 'Entrar'}
             </button>
           </form>
 

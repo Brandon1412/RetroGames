@@ -3,7 +3,7 @@ param(
     [int]$Porta = 3306,
     [string]$Usuario = "root",
     [switch]$Sim,           # não pergunta antes de apagar o banco retrogames
-    [switch]$SoEstrutura    # executa só 01, 02, 03, 07 e 08 (sem consultas e testes)
+    [switch]$SoEstrutura    # executa só 01, 02, 03, 07, 08 e 10 (sem consultas e testes)
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,6 +62,7 @@ try {
     Invoke-Etapa "Etapa 4 - dados de exemplo"       "03_dados_exemplo.sql"
     Invoke-Etapa "Ajustes da tabela de plataformas" "07_ajustes_plataforma_api.sql"
     Invoke-Etapa "Desafio - modulo de compras"      "08_modulo_compras.sql"
+    Invoke-Etapa "Capa e sinopse dos jogos"         "10_capa_sinopse_jogo.sql"
 
     if (-not $SoEstrutura) {
         Invoke-Etapa "Etapa 5 - consultas"               "04_consultas.sql" -IgnorarErros

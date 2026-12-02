@@ -5,6 +5,8 @@ Aplicação web para gerenciamento e comercialização de jogos eletrônicos, co
 ## Funcionalidades
 
 ### Área do cliente
+- Alteração da própria senha (menu "Alterar senha").
+- Tela de sinopse do jogo (botão "Mais detalhes").
 - Cadastro e autenticação de usuários.
 - Consulta ao catálogo e aos detalhes dos jogos.
 - Carrinho de compras e consulta de pedidos.
@@ -16,6 +18,7 @@ Aplicação web para gerenciamento e comercialização de jogos eletrônicos, co
 - Acesso restrito a administradores.
 - Gerenciamento de jogos, plataformas e administradores.
 - Alteração da própria senha.
+- Cadastro, edição e exclusão de jogos com capa, preço, estoque, descrição e sinopse.
 - Consulta de pedidos.
 - Gerenciamento dos atendimentos, resposta às mensagens e encerramento de conversas.
 
@@ -359,3 +362,7 @@ Antes de publicar uma nova versão do README, confira:
 
 **RetroGames**  
 Projeto acadêmico desenvolvido com .NET, React e MySQL.
+
+## Banco já existente: capa e sinopse dos jogos
+
+Quem já tem o banco criado deve executar uma única vez `database/10_capa_sinopse_jogo.sql`. Ele só acrescenta as colunas `ds_sinopse` e `ds_capa` em `tb_jogo`, não apaga dados e pode ser repetido sem problema. Bancos novos criados por `executar_banco.ps1` já recebem essas colunas.

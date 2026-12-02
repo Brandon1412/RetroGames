@@ -102,6 +102,8 @@ public class JogoController : ControllerBase
         {
             Nome = request.Nome,
             Descricao = request.Descricao,
+            Sinopse = request.Sinopse,
+            Capa = request.Capa,
             AnoLancamento = request.AnoLancamento,
             Preco = request.Preco,
             Estoque = request.Estoque,
@@ -119,6 +121,8 @@ public class JogoController : ControllerBase
             Id = jogo.Id,
             Nome = jogo.Nome,
             Descricao = jogo.Descricao,
+            Sinopse = jogo.Sinopse,
+            Capa = jogo.Capa,
             AnoLancamento = jogo.AnoLancamento,
             Preco = jogo.Preco,
             Estoque = jogo.Estoque,

@@ -177,12 +177,10 @@ public class AutenticacaoService
 
         var usuario = await _repository.ObterPorIdAsync(idUsuario);
 
-        if (usuario == null ||
-            !usuario.Ativo ||
-            usuario.IdPerfil != PerfilIds.Administrador)
+        if (usuario == null || !usuario.Ativo)
         {
             throw new KeyNotFoundException(
-                "Conta de administrador não encontrada.");
+                "Conta não encontrada.");
         }
 
         var resultado = _hasher.VerifyHashedPassword(

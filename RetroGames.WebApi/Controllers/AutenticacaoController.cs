@@ -156,8 +156,9 @@ public class AutenticacaoController : ControllerBase
         return perfil;
     }
 
+    // Vale para qualquer usuario autenticado (cliente ou administrador).
     [HttpPost("minha-senha")]
-    [Authorize(Policy = "SomenteAdministrador")]
+    [Authorize]
     public async Task<IActionResult> AlterarMinhaSenha(
         [FromBody] AlterarMinhaSenhaRequest request)
     {

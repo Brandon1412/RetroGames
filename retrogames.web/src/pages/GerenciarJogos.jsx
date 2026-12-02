@@ -5,11 +5,14 @@ import {
   generoApi,
   condicaoJogoApi,
 } from '../servicos/servicos'
+import { prepararCapa } from '../utils/imagem'
 
 function GerenciarJogos() {
   const formularioInicial = {
     nome: '',
     descricao: '',
+    sinopse: '',
+    capa: '',
     anoLancamento: '',
     preco: '',
     estoque: '0',
@@ -122,6 +125,26 @@ function GerenciarJogos() {
     }))
   }
 
+  async function selecionarCapa(evento) {
+    const arquivo = evento.target.files?.[0]
+    evento.target.value = ''
+
+    if (!arquivo) return
+
+    setMensagemErro('')
+
+    try {
+      const capa = await prepararCapa(arquivo)
+      setFormulario((anterior) => ({ ...anterior, capa }))
+    } catch (erro) {
+      setMensagemErro(erro.message || 'Não foi possível carregar a imagem.')
+    }
+  }
+
+  function removerCapa() {
+    setFormulario((anterior) => ({ ...anterior, capa: '' }))
+  }
+
   function alternarGenero(idGenero) {
     setFormulario((anterior) => {
       const selecionados = anterior.idsGeneros.includes(idGenero)
@@ -151,6 +174,8 @@ function GerenciarJogos() {
     setFormulario({
       nome: jogo.nome || '',
       descricao: jogo.descricao || '',
+      sinopse: jogo.sinopse || '',
+      capa: jogo.capa || '',
       anoLancamento: jogo.anoLancamento?.toString() || '',
       preco: jogo.preco?.toString() || '',
       estoque: jogo.estoque?.toString() ?? '0',
@@ -218,6 +243,8 @@ function GerenciarJogos() {
     const dados = {
       nome: formulario.nome.trim(),
       descricao: formulario.descricao.trim(),
+      sinopse: formulario.sinopse.trim() || null,
+      capa: formulario.capa || null,
       anoLancamento,
       preco,
       estoque,
@@ -378,7 +405,10 @@ function GerenciarJogos() {
       <section className="secao">
         <h1>Gerenciar jogos</h1>
 
-        <p>Cadastre, consulte, edite e exclua jogos do catálogo.</p>
+        <p>
+          Cadastre, edite e exclua jogos do catálogo, com capa, preço, estoque
+          e sinopse.
+        </p>
 
         {mensagemErro && (
           <p role="alert" style={{ color: '#dc3545', margin: '12px 0' }}>
@@ -409,7 +439,7 @@ function GerenciarJogos() {
           </div>
 
           <div style={estiloCampo}>
-            <label htmlFor="descricao">Descrição *</label>
+            <label htmlFor="descricao">Descrição curta *</label>
             <textarea
               id="descricao"
               name="descricao"
@@ -420,6 +450,59 @@ function GerenciarJogos() {
               required
               style={estiloInput}
             />
+            <small className="campo-ajuda">
+              Aparece no card do catálogo.
+            </small>
+          </div>
+
+          <div style={estiloCampo}>
+            <label htmlFor="sinopse">Sinopse</label>
+            <textarea
+              id="sinopse"
+              name="sinopse"
+              value={formulario.sinopse}
+              onChange={atualizarCampo}
+              rows={6}
+              maxLength={5000}
+              style={estiloInput}
+            />
+            <small className="campo-ajuda">
+              Texto completo da tela “Mais detalhes”. Se ficar vazio, a loja
+              mostra a descrição curta.
+            </small>
+          </div>
+
+          <div style={estiloCampo}>
+            <label htmlFor="capa">Capa do jogo</label>
+
+            <div className="capa-campo">
+              <div className="capa-previa">
+                {formulario.capa ? (
+                  <img src={formulario.capa} alt="Prévia da capa" />
+                ) : (
+                  <span>Sem capa</span>
+                )}
+              </div>
+
+              <div className="capa-acoes">
+                <input
+                  id="capa"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={selecionarCapa}
+                />
+
+                {formulario.capa && (
+                  <button type="button" onClick={removerCapa}>
+                    Remover capa
+                  </button>
+                )}
+
+                <small className="campo-ajuda">
+                  PNG, JPEG, WEBP ou GIF. A imagem é reduzida automaticamente.
+                </small>
+              </div>
+            </div>
           </div>
 
           <div style={estiloCampo}>
@@ -693,14 +776,14 @@ function GerenciarJogos() {
             <table
               style={{
                 width: '100%',
-                minWidth: '1250px',
+                minWidth: '1400px',
                 tableLayout: 'fixed',
                 borderCollapse: 'collapse',
               }}
             >
               <thead>
                 <tr>
-                  {['ID', 'Nome', 'Ano', 'Preço', 'Estoque', 'Plataforma', 'Condição', 'Gêneros', 'Status', 'Data de cadastro', 'Ações'].map((titulo) => (
+                  {['ID', 'Capa', 'Nome', 'Ano', 'Preço', 'Estoque', 'Plataforma', 'Condição', 'Gêneros', 'Status', 'Data de cadastro', 'Ações'].map((titulo) => (
                     <th key={titulo} style={estiloCelula}>{titulo}</th>
                   ))}
                 </tr>
@@ -710,6 +793,19 @@ function GerenciarJogos() {
                 {jogosFiltrados.map((jogo) => (
                   <tr key={jogo.id}>
                     <td style={estiloCelula}>{jogo.id}</td>
+                    <td style={estiloCelula}>
+                      {jogo.capa ? (
+                        <img
+                          className="capa-miniatura"
+                          src={jogo.capa}
+                          alt={`Capa de ${jogo.nome}`}
+                        />
+                      ) : (
+                        <span className="capa-miniatura capa-miniatura-vazia">
+                          Sem capa
+                        </span>
+                      )}
+                    </td>
                     <td style={estiloCelula}>{jogo.nome}</td>
                     <td style={estiloCelula}>{jogo.anoLancamento}</td>
                     <td style={estiloCelula}>{formatarPreco(jogo.preco)}</td>

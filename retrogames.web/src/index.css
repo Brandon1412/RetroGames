@@ -1,12 +1,72 @@
+/* ============================================================
+   RETROGAMES · BASE
+   Tokens de design, tipografia e ajustes do Bootstrap (tema escuro).
+   Ideia central: a loja é uma estante de cartuchos. O fundo é a
+   "tela desligada", o cartucho de plástico cinza é o objeto que
+   aparece em destaque, e o amarelo é a etiqueta de preço.
+============================================================ */
 
 :root {
-  font-family: Inter, Arial, Helvetica, sans-serif;
-  color: #ffffff;
-  background: #141420;
+  /* Superfícies */
+  --tela: #10121d;
+  --tela-2: #171a29;
+  --tela-3: #20243a;
+  --linha: #2d3252;
+  --linha-forte: #434a75;
+
+  /* Texto */
+  --texto: #f3f2f8;
+  --texto-suave: #b6b8cc;
+  --texto-mudo: #8d90a9;
+
+  /* Cartucho (plástico) */
+  --plastico: #cfd0d6;
+  --plastico-claro: #e6e7ea;
+  --plastico-sombra: #8f92a1;
+  --tinta: #12131c;
+
+  /* Ação e estados */
+  --sinal: #ffc933;
+  --sinal-forte: #ffdb70;
+  --sinal-tinta: #1d1600;
+  --vermelho: #f0432f;
+  --perigo: #ff8f84;
+  --sucesso: #5fd59a;
+
+  /* Cores de rótulo dos cartuchos (uma por plataforma) */
+  --rotulo-0: #f0432f;
+  --rotulo-1: #3d6df2;
+  --rotulo-2: #22a569;
+  --rotulo-3: #8b50e3;
+  --rotulo-4: #f58a1f;
+  --rotulo-5: #14aebf;
+
+  /* Tipografia */
+  --fonte-titulo: 'Pixelify Sans', 'Courier New', monospace;
+  --fonte-texto: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Aliases usados por loja.css */
+  --rg-fundo: var(--tela);
+  --rg-fundo-escuro: var(--tela);
+  --rg-cartao: var(--tela-2);
+  --rg-borda: var(--linha);
+  --rg-texto: var(--texto);
+  --rg-texto-suave: var(--texto-suave);
+  --rg-destaque: var(--sinal);
+  --rg-destaque-forte: var(--sinal-forte);
+  --rg-perigo: var(--perigo);
+  --rg-alvo-toque: 44px;
+
+  --raio: 10px;
+
+  font-family: var(--fonte-texto);
+  color: var(--texto);
+  background: var(--tela);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
 }
 
 * {
@@ -16,26 +76,199 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background: var(--tela);
+  color: var(--texto);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+}
+
+a {
+  color: var(--sinal);
 }
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
-  outline: 2px solid #b7f34b;
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--sinal);
   outline-offset: 3px;
+}
+
+::selection {
+  background: var(--sinal);
+  color: var(--sinal-tinta);
 }
 
 #root {
   min-height: 100vh;
+}
+
+/* ============================================================
+   BOOTSTRAP · tema escuro da loja
+   As telas de administração e atendimento usam classes do
+   Bootstrap; aqui elas ganham as cores e o formato da loja.
+============================================================ */
+
+[data-bs-theme='dark'] {
+  --bs-body-bg: var(--tela);
+  --bs-body-color: var(--texto);
+  --bs-secondary-color: var(--texto-suave);
+  --bs-secondary-bg: var(--tela-3);
+  --bs-tertiary-bg: var(--tela-2);
+  --bs-border-color: var(--linha);
+  --bs-link-color: var(--sinal);
+  --bs-link-hover-color: var(--sinal-forte);
+  --bs-link-color-rgb: 255, 201, 51;
+  --bs-link-hover-color-rgb: 255, 219, 112;
+  --bs-primary: var(--sinal);
+  --bs-primary-rgb: 255, 201, 51;
+  --bs-border-radius: 8px;
+  --bs-border-radius-lg: var(--raio);
+  --bs-body-font-family: var(--fonte-texto);
+}
+
+.container {
+  max-width: 1180px;
+}
+
+/* Cartões */
+.card {
+  --bs-card-bg: var(--tela-2);
+  --bs-card-cap-bg: var(--tela-3);
+  --bs-card-border-color: var(--linha);
+  --bs-card-border-radius: var(--raio);
+  --bs-card-inner-border-radius: calc(var(--raio) - 1px);
+  --bs-card-color: var(--texto);
+}
+
+.card-header {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+}
+
+/* Botões */
+.btn {
+  --bs-btn-font-weight: 700;
+  --bs-btn-border-radius: 8px;
+  min-height: 40px;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--sinal-tinta);
+  --bs-btn-bg: var(--sinal);
+  --bs-btn-border-color: var(--sinal);
+  --bs-btn-hover-color: var(--sinal-tinta);
+  --bs-btn-hover-bg: var(--sinal-forte);
+  --bs-btn-hover-border-color: var(--sinal-forte);
+  --bs-btn-active-color: var(--sinal-tinta);
+  --bs-btn-active-bg: #f0b90f;
+  --bs-btn-active-border-color: #f0b90f;
+  --bs-btn-disabled-color: var(--sinal-tinta);
+  --bs-btn-disabled-bg: var(--sinal);
+  --bs-btn-disabled-border-color: var(--sinal);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--texto-suave);
+  --bs-btn-border-color: var(--linha-forte);
+  --bs-btn-hover-bg: var(--tela-3);
+  --bs-btn-hover-border-color: var(--texto-mudo);
+  --bs-btn-hover-color: var(--texto);
+}
+
+/* Campos */
+.form-control,
+.form-select {
+  background-color: var(--tela);
+  border-color: var(--linha-forte);
+  color: var(--texto);
+  min-height: 42px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--tela);
+  border-color: var(--sinal);
+  color: var(--texto);
+  box-shadow: 0 0 0 3px rgba(255, 201, 51, 0.25);
+}
+
+.form-label {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Listas e selo de situação */
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-border-color: var(--linha);
+  --bs-list-group-action-hover-bg: var(--tela-3);
+  --bs-list-group-action-hover-color: var(--texto);
+  --bs-list-group-active-bg: var(--tela-3);
+  --bs-list-group-active-color: var(--texto);
+  --bs-list-group-active-border-color: var(--linha);
+  --bs-list-group-color: var(--texto);
+}
+
+.list-group-item.active {
+  box-shadow: inset 4px 0 0 var(--sinal);
+}
+
+.badge.text-bg-secondary {
+  background-color: var(--tela-3) !important;
+  color: var(--texto-suave) !important;
+  border: 1px solid var(--linha-forte);
+  font-weight: 700;
+}
+
+/* Balões de conversa: o "bg-light" original ficaria branco no tema escuro */
+.bg-light {
+  background-color: var(--tela-3) !important;
+  color: var(--texto) !important;
+}
+
+.bg-primary {
+  background-color: var(--sinal) !important;
+  color: var(--sinal-tinta) !important;
+}
+
+.alert {
+  border-radius: 8px;
+}
+
+/* Tabelas das telas de administração */
+table {
+  color: var(--texto);
+}
+
+table th {
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }

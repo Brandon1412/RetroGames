@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import Marca from '../components/Marca'
 import useAutenticacao from '../hooks/useAutenticacao'
 import useCarrinho from '../hooks/useCarrinho'
 
@@ -46,10 +47,7 @@ function Layout() {
       </a>
 
       <header className="cabecalho">
-        <Link className="marca" to="/" aria-label="RetroGames - Início">
-          <span className="marca-icone" aria-hidden="true">◆</span>
-          <span>RETRO<span>GAMES</span></span>
-        </Link>
+        <Marca />
 
         <button
           type="button"
@@ -97,6 +95,10 @@ function Layout() {
 
             {mostrarMeusPedidos && (
               <NavLink to="/atendimentos">Atendimento</NavLink>
+            )}
+
+            {mostrarMeusPedidos && (
+              <NavLink to="/minha-senha">Alterar senha</NavLink>
             )}
             {estaAutenticado && ehAdministrador && (
               <div className="menu-admin">
@@ -163,14 +165,11 @@ function Layout() {
       </div>
 
       <footer className="rodape">
-        <Link className="marca" to="/">
-          <span className="marca-icone" aria-hidden="true">◆</span>
-          <span>RETRO<span>GAMES</span></span>
-        </Link>
+        <Marca />
 
         <p>© 2026 RetroGames. Todos os direitos reservados.</p>
 
-        <span>FEITO PARA QUEM AMA VIDEOGAMES</span>
+        <span>Feito para quem ama videogames</span>
       </footer>
     </div>
   )

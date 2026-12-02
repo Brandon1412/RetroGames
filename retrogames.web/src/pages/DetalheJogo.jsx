@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { jogoApi, plataformaApi } from '../servicos/servicos'
+import { condicaoJogoApi, jogoApi, plataformaApi } from '../servicos/servicos'
 import { obterMensagemErro } from '../servicos/erros'
 import useAutenticacao from '../hooks/useAutenticacao'
 import useCarrinho from '../hooks/useCarrinho'
 import { QUANTIDADE_MAXIMA } from '../contexts/CarrinhoProvider'
+import Cartucho from '../components/Cartucho'
 
 function formatarPreco(preco) {
   return Number(preco).toLocaleString('pt-BR', {
@@ -21,6 +22,7 @@ function DetalheJogo() {
 
   const [jogo, setJogo] = useState(null)
   const [plataforma, setPlataforma] = useState(null)
+  const [condicao, setCondicao] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [mensagemErro, setMensagemErro] = useState('')
   const [quantidade, setQuantidade] = useState(1)
@@ -33,11 +35,25 @@ function DetalheJogo() {
         setMensagemErro('')
         setJogo(null)
         setPlataforma(null)
+        setCondicao(null)
         setQuantidade(1)
         setAviso('')
 
         const dados = await jogoApi.buscarPorId(id)
         setJogo(dados)
+
+        condicaoJogoApi
+          .listar()
+          .then((lista) =>
+            setCondicao(
+              (lista || []).find(
+                (c) => Number(c.id) === Number(dados?.idCondicaoJogo),
+              ) || null,
+            ),
+          )
+          .catch(() => {
+            // Sem o nome da condição, a página mostra o texto padrão.
+          })
 
         if (dados?.idPlataforma) {
           try {
@@ -78,7 +94,7 @@ function DetalheJogo() {
     return (
       <main className="catalogo estado" role="status">
         <div className="carregamento"></div>
-        <p>CARREGANDO JOGO...</p>
+        <p>Carregando jogo...</p>
       </main>
     )
   }
@@ -89,7 +105,7 @@ function DetalheJogo() {
         <h2>Não foi possível encontrar o jogo</h2>
         <p>{mensagemErro || 'Jogo não encontrado.'}</p>
         <Link to="/" className="ver-detalhes">
-          VOLTAR AO CATÁLOGO
+          Voltar ao catálogo
         </Link>
       </main>
     )
@@ -99,62 +115,70 @@ function DetalheJogo() {
     <main className="detalhe-pagina">
       <div className="detalhe-container">
         <Link to="/" className="detalhe-voltar">
-          ← VOLTAR AO CATÁLOGO
+          ← Voltar ao catálogo
         </Link>
 
-        <span className="secao-etiqueta">NOSSA COLEÇÃO</span>
-        <h1 className="detalhe-titulo">{jogo.nome}</h1>
-
         <div className="detalhe-grade">
-          <div className="detalhe-capa">
-            <span className="capa-console">RETROGAMES</span>
-            <span className="detalhe-capa-titulo">{jogo.nome}</span>
-            <span className="capa-ano">{jogo.anoLancamento}</span>
-            <span className="detalhe-decoracao">✦</span>
+          <div className="detalhe-palco">
+            <Cartucho
+              titulo={jogo.nome}
+              plataforma={plataforma?.nome || 'Retro'}
+              ano={jogo.anoLancamento}
+              cor={jogo.idPlataforma}
+              semente={jogo.id}
+              capa={jogo.capa}
+            />
           </div>
 
-          <section className="detalhe-informacoes">
-            <span className="detalhe-etiqueta">DETALHES DO JOGO</span>
+          <section
+            className="detalhe-informacoes"
+            style={{ '--rotulo': `var(--rotulo-${jogo.idPlataforma % 6})` }}
+          >
+            <span className="detalhe-plataforma">
+              {plataforma?.nome || `Plataforma #${jogo.idPlataforma}`}
+            </span>
 
-            <h2>{jogo.nome}</h2>
+            <h1 className="detalhe-titulo">{jogo.nome}</h1>
 
             <p className="detalhe-descricao">
               {jogo.descricao || 'Clássico dos videogames.'}
             </p>
 
-            <div className="detalhe-dados">
+            <dl className="detalhe-dados">
               <div>
-                <span>PLATAFORMA</span>
-                <strong>
-                  {plataforma?.nome || `Plataforma #${jogo.idPlataforma}`}
-                </strong>
+                <dt>Ano de lançamento</dt>
+                <dd>{jogo.anoLancamento || 'Não informado'}</dd>
               </div>
 
               <div>
-                <span>ANO DE LANÇAMENTO</span>
-                <strong>{jogo.anoLancamento || 'Não informado'}</strong>
+                <dt>Código do jogo</dt>
+                <dd>#{jogo.id}</dd>
               </div>
 
               <div>
-                <span>CÓDIGO DO JOGO</span>
-                <strong>#{jogo.id}</strong>
+                <dt>Condição</dt>
+                <dd>
+                  {condicao?.descricao ||
+                    (jogo.idCondicaoJogo
+                      ? `Condição #${jogo.idCondicaoJogo}`
+                      : 'Não informada')}
+                </dd>
               </div>
 
               <div>
-                <span>CONDIÇÃO</span>
-                <strong>
-                  {jogo.idCondicaoJogo
-                    ? `Condição #${jogo.idCondicaoJogo}`
-                    : 'Não informada'}
-                </strong>
+                <dt>Estoque</dt>
+                <dd>
+                  {jogo.estoque > 0
+                    ? `${jogo.estoque} ${jogo.estoque === 1 ? 'unidade' : 'unidades'}`
+                    : 'Esgotado'}
+                </dd>
               </div>
-            </div>
+            </dl>
 
             <div className="detalhe-compra">
-              <div>
-                <span>PREÇO</span>
-                <strong>{formatarPreco(jogo.preco)}</strong>
-              </div>
+              <strong className="detalhe-preco">
+                {formatarPreco(jogo.preco)}
+              </strong>
 
               <span
                 className={
@@ -163,9 +187,7 @@ function DetalheJogo() {
                     : 'indisponivel'
                 }
               >
-                {jogo.estoque > 0
-                  ? `${jogo.estoque} unidades em estoque`
-                  : 'Sem estoque'}
+                {jogo.estoque > 0 ? 'Disponível' : 'Indisponível'}
               </span>
             </div>
 
@@ -173,7 +195,7 @@ function DetalheJogo() {
               <div className="detalhe-carrinho">
                 {jogo.estoque > 0 ? (
                   <>
-                    <label htmlFor="quantidade-jogo">QUANTIDADE</label>
+                    <label htmlFor="quantidade-jogo">Quantidade</label>
                     <select
                       id="quantidade-jogo"
                       value={quantidade}
@@ -195,12 +217,12 @@ function DetalheJogo() {
                       className="botao-principal"
                       onClick={adicionarAoCarrinho}
                     >
-                      ADICIONAR AO CARRINHO
+                      Adicionar ao carrinho
                     </button>
                   </>
                 ) : (
                   <button type="button" className="botao-principal" disabled>
-                    ESGOTADO
+                    Esgotado
                   </button>
                 )}
               </div>
@@ -213,8 +235,13 @@ function DetalheJogo() {
               </p>
             )}
 
-            <Link to="/" className="detalhe-botao detalhe-botao-secundario">
-              EXPLORAR MAIS JOGOS →
+            <Link
+              to={`/jogos/${jogo.id}/sinopse`}
+              className="botao-detalhes botao-detalhes-largo"
+            >
+              <span className="botao-detalhes-icone" aria-hidden="true">i</span>
+              <span className="botao-detalhes-texto">Ler a sinopse</span>
+              <span className="botao-detalhes-seta" aria-hidden="true">→</span>
             </Link>
           </section>
         </div>

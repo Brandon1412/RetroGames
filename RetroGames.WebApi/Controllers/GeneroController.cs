@@ -18,7 +18,9 @@ public class GeneroController : ControllerBase
         _service = service;
     }
 
+    // Leitura publica: a loja mostra generos e condicao dos jogos aos clientes.
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Listar()
     {
         var generos = await _service.ListarAtivosAsync();

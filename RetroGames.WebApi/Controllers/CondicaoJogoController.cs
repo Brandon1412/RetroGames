@@ -18,7 +18,9 @@ public class CondicaoJogoController : ControllerBase
         _service = service;
     }
 
+    // Leitura publica: a loja mostra generos e condicao dos jogos aos clientes.
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Listar()
     {
         var condicoes = await _service.ListarAsync();

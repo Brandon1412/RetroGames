@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { jogoApi, plataformaApi } from '../servicos/servicos'
 import { obterMensagemErro } from '../servicos/erros'
+import Cartucho from '../components/Cartucho'
 
 const JOGOS_POR_PAGINA = 6
 
@@ -17,13 +18,20 @@ function JogoCard({ jogo, nomePlataforma }) {
   return (
     <article className="jogo-card">
       <div className="jogo-capa">
-        <span className="capa-console">RETROGAMES</span>
-        <span className="capa-titulo">{jogo.nome}</span>
-        <span className="capa-ano">{jogo.anoLancamento}</span>
-        <span className="capa-decoracao">✦</span>
+        <Cartucho
+          titulo={jogo.nome}
+          plataforma={nomePlataforma || 'Retro'}
+          ano={jogo.anoLancamento}
+          cor={jogo.idPlataforma}
+          semente={jogo.id}
+          capa={jogo.capa}
+        />
       </div>
 
-      <div className="jogo-conteudo">
+      <div
+        className="jogo-conteudo"
+        style={{ '--rotulo': `var(--rotulo-${jogo.idPlataforma % 6})` }}
+      >
         <div className="jogo-identificacao">
           <span className="jogo-plataforma">
             {nomePlataforma || `Plataforma #${jogo.idPlataforma}`}
@@ -31,30 +39,34 @@ function JogoCard({ jogo, nomePlataforma }) {
           <span className="jogo-id">#{jogo.id}</span>
         </div>
 
-        <h3>{jogo.nome}</h3>
+        {/* Este link se estende por todo o card: clicar no card leva à compra. */}
+        <h3>
+          <Link
+            to={`/jogos/${jogo.id}`}
+            className="jogo-link-compra"
+            aria-label={`Comprar ${jogo.nome}`}
+          >
+            {jogo.nome}
+          </Link>
+        </h3>
 
         <p className="jogo-descricao">
           {jogo.descricao || 'Clássico dos videogames.'}
         </p>
 
-        <div className="jogo-informacoes">
-          <span>Ano: {jogo.anoLancamento}</span>
-          <span>
-            {jogo.estoque > 0
-              ? `${jogo.estoque} em estoque`
-              : 'Sem estoque'}
-          </span>
-        </div>
-
         <div className="jogo-rodape">
           <strong>{formatarPreco(jogo.preco)}</strong>
           <span className={jogo.estoque > 0 ? 'disponivel' : 'indisponivel'}>
-            {jogo.estoque > 0 ? 'Disponível' : 'Indisponível'}
+            {jogo.estoque > 0
+              ? `${jogo.estoque} em estoque`
+              : 'Esgotado'}
           </span>
         </div>
 
-        <Link to={`/jogos/${jogo.id}`} className="ver-detalhes">
-          VER DETALHES
+        <Link to={`/jogos/${jogo.id}/sinopse`} className="botao-detalhes">
+          <span className="botao-detalhes-icone" aria-hidden="true">i</span>
+          <span className="botao-detalhes-texto">Mais detalhes</span>
+          <span className="botao-detalhes-seta" aria-hidden="true">→</span>
         </Link>
       </div>
     </article>
@@ -170,42 +182,39 @@ function Catalogo() {
     <main>
       <section className="banner" id="inicio">
         <div className="banner-conteudo">
-          <span className="etiqueta">O PASSADO NUNCA SAI DE MODA</span>
-
-          <h1>
-            GRANDES JOGOS.
-            <br />
-            <span>MEMÓRIAS ETERNAS.</span>
-          </h1>
+          <h1>Cartuchos clássicos, prontos para jogar de novo.</h1>
 
           <p>
-            Reviva os clássicos que marcaram gerações.
-            Encontre seus jogos favoritos no catálogo RetroGames.
+            Reviva os jogos que marcaram gerações. Filtre por plataforma,
+            confira o preço e veja o que ainda tem em estoque.
           </p>
 
           <a href="#catalogo" className="botao-banner">
-            EXPLORAR CATÁLOGO <span>→</span>
+            Ver catálogo
           </a>
         </div>
 
-        <div className="banner-arte" aria-hidden="true">
-          <div className="pixel-console">▣</div>
-          <div className="pixel-texto">INSERT COIN</div>
-          <div className="pixel-estrelas">✦　✧　✦</div>
+        <div className="banner-palco" aria-hidden="true">
+          <Cartucho
+            titulo="RetroGames"
+            plataforma="Edição clássica"
+            ano="1991"
+            cor={0}
+            semente="retrogames-hero"
+          />
         </div>
       </section>
 
       <section className="catalogo" id="catalogo">
         <div className="catalogo-topo">
           <div>
-            <span className="secao-etiqueta">NOSSA COLEÇÃO</span>
-            <h2>CATÁLOGO DE JOGOS</h2>
+            <h2>Catálogo</h2>
             <p>Clássicos que continuam fazendo história.</p>
           </div>
 
           <div className="contador-jogos">
             <strong>{jogosFiltrados.length}</strong>
-            <span>JOGOS ENCONTRADOS</span>
+            <span>{jogosFiltrados.length === 1 ? 'jogo encontrado' : 'jogos encontrados'}</span>
           </div>
         </div>
 
@@ -214,7 +223,7 @@ function Catalogo() {
             <span aria-hidden="true">⌕</span>
             <input
               type="search"
-              placeholder="Pesquisar jogo pelo nome..."
+              placeholder="Pesquisar jogo pelo nome"
               value={busca}
               onChange={(evento) =>
                 atualizarParametro('busca', evento.target.value)
@@ -234,7 +243,7 @@ function Catalogo() {
           </div>
 
           <div className="filtro-plataforma">
-            <label htmlFor="filtro-plataforma">PLATAFORMA</label>
+            <label htmlFor="filtro-plataforma">Plataforma</label>
             <select
               id="filtro-plataforma"
               value={idPlataforma}
@@ -257,7 +266,7 @@ function Catalogo() {
               className="botao-limpar-filtros"
               onClick={limparFiltros}
             >
-              LIMPAR FILTROS
+              Limpar filtros
             </button>
           )}
         </div>
@@ -265,7 +274,7 @@ function Catalogo() {
         {carregando && (
           <div className="estado" role="status">
             <div className="carregamento"></div>
-            <p>CARREGANDO CATÁLOGO...</p>
+            <p>Carregando catálogo...</p>
           </div>
         )}
 
@@ -279,7 +288,7 @@ function Catalogo() {
               className="botao-tentar"
               onClick={carregarJogos}
             >
-              TENTAR NOVAMENTE
+              Tentar novamente
             </button>
           </div>
         )}
@@ -299,7 +308,7 @@ function Catalogo() {
                 className="botao-tentar"
                 onClick={limparFiltros}
               >
-                LIMPAR FILTROS
+                Limpar filtros
               </button>
             )}
           </div>
@@ -326,7 +335,7 @@ function Catalogo() {
                     atualizarParametro('pagina', String(paginaAtual - 1))
                   }
                 >
-                  ← ANTERIOR
+                  ← Anterior
                 </button>
 
                 <span>
@@ -340,7 +349,7 @@ function Catalogo() {
                     atualizarParametro('pagina', String(paginaAtual + 1))
                   }
                 >
-                  PRÓXIMA →
+                  Próxima →
                 </button>
               </nav>
             )}

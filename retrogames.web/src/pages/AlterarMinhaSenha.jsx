@@ -1,8 +1,13 @@
 ﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { autenticacaoApi } from '../servicos/servicos'
+import useAutenticacao from '../hooks/useAutenticacao'
+import { IconeMarca } from '../components/Marca'
 
+// Serve para clientes (/minha-senha) e administradores (/admin/minha-senha).
 function AlterarMinhaSenha() {
+  const { ehAdministrador } = useAutenticacao()
+
   const [formulario, setFormulario] = useState({
     senhaAtual: '',
     novaSenha: '',
@@ -13,19 +18,10 @@ function AlterarMinhaSenha() {
   const [mensagemErro, setMensagemErro] = useState('')
   const [mensagemSucesso, setMensagemSucesso] = useState('')
 
-  const estiloCampo = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    marginBottom: '14px',
-  }
-
-  const estiloInput = {
-    width: '100%',
-    maxWidth: '500px',
-    boxSizing: 'border-box',
-    padding: '10px',
-  }
+  const destinoVoltar = ehAdministrador ? '/admin' : '/'
+  const textoVoltar = ehAdministrador
+    ? '← Voltar ao painel administrativo'
+    : '← Voltar para a loja'
 
   function atualizarCampo(evento) {
     const { name, value } = evento.target
@@ -89,80 +85,83 @@ function AlterarMinhaSenha() {
   }
 
   return (
-    <main className="container">
-      <section className="secao">
-        <p>
-          <Link to="/admin">Voltar ao painel administrativo</Link>
-        </p>
+    <main className="login-pagina">
+      <section className="login-container">
+        <Link to={destinoVoltar} className="login-voltar">
+          {textoVoltar}
+        </Link>
 
-        <h1>Alterar minha senha</h1>
+        <div className="login-card">
+          <div className="login-icone" aria-hidden="true">
+            <IconeMarca />
+          </div>
 
-        <p>
-          Por segurança, informe sua senha atual para cadastrar uma nova senha.
-        </p>
+          <h1>Alterar minha senha</h1>
 
-        {mensagemErro && (
-          <p role="alert" style={{ color: '#dc3545', margin: '12px 0' }}>
-            {mensagemErro}
+          <p className="login-descricao">
+            Por segurança, informe sua senha atual antes de cadastrar uma nova.
           </p>
-        )}
 
-        {mensagemSucesso && (
-          <p role="status" style={{ color: '#198754', margin: '12px 0' }}>
-            {mensagemSucesso}
-          </p>
-        )}
+          {mensagemErro && (
+            <div className="login-erro" role="alert">
+              {mensagemErro}
+            </div>
+          )}
 
-        <form onSubmit={alterarSenha}>
-          <div style={estiloCampo}>
-            <label htmlFor="senhaAtual">Senha atual *</label>
-            <input
-              id="senhaAtual"
-              name="senhaAtual"
-              type="password"
-              value={formulario.senhaAtual}
-              onChange={atualizarCampo}
-              autoComplete="current-password"
-              required
-              style={estiloInput}
-            />
-          </div>
+          {mensagemSucesso && (
+            <div className="aviso aviso-sucesso" role="status">
+              {mensagemSucesso}
+            </div>
+          )}
 
-          <div style={estiloCampo}>
-            <label htmlFor="novaSenha">Nova senha *</label>
-            <input
-              id="novaSenha"
-              name="novaSenha"
-              type="password"
-              value={formulario.novaSenha}
-              onChange={atualizarCampo}
-              minLength={8}
-              autoComplete="new-password"
-              required
-              style={estiloInput}
-            />
-            <small>A nova senha deve possuir pelo menos 8 caracteres.</small>
-          </div>
+          <form onSubmit={alterarSenha}>
+            <div className="login-campo">
+              <label htmlFor="senhaAtual">Senha atual</label>
+              <input
+                id="senhaAtual"
+                name="senhaAtual"
+                type="password"
+                value={formulario.senhaAtual}
+                onChange={atualizarCampo}
+                autoComplete="current-password"
+                required
+              />
+            </div>
 
-          <div style={estiloCampo}>
-            <label htmlFor="confirmarSenha">Confirmar nova senha *</label>
-            <input
-              id="confirmarSenha"
-              name="confirmarSenha"
-              type="password"
-              value={formulario.confirmarSenha}
-              onChange={atualizarCampo}
-              minLength={8}
-              autoComplete="new-password"
-              required
-              style={estiloInput}
-            />
-          </div>
+            <div className="login-campo">
+              <label htmlFor="novaSenha">Nova senha</label>
+              <input
+                id="novaSenha"
+                name="novaSenha"
+                type="password"
+                value={formulario.novaSenha}
+                onChange={atualizarCampo}
+                minLength={8}
+                autoComplete="new-password"
+                required
+              />
+              <p className="campo-ajuda">Use pelo menos 8 caracteres.</p>
+            </div>
 
-          <button type="submit" disabled={salvando}>
-            {salvando ? 'Alterando senha...' : 'Alterar minha senha'}
-          </button>
-        </form>
+            <div className="login-campo">
+              <label htmlFor="confirmarSenha">Confirmar nova senha</label>
+              <input
+                id="confirmarSenha"
+                name="confirmarSenha"
+                type="password"
+                value={formulario.confirmarSenha}
+                onChange={atualizarCampo}
+                minLength={8}
+                autoComplete="new-password"
+                required
+              />
+            </div>
+
+            <button className="login-botao" type="submit" disabled={salvando}>
+              {salvando ? 'Salvando...' : 'Salvar nova senha'}
+            </button>
+          </form>
+        </div>
       </section>
     </main>
   )

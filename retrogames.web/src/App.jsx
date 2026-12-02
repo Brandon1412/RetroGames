@@ -2,6 +2,7 @@
 import Layout from './layouts/Layout'
 import Catalogo from './pages/Catalogo'
 import DetalheJogo from './pages/DetalheJogo'
+import SinopseJogo from './pages/SinopseJogo'
 import Login from './pages/Login'
 import Cadastro from './pages/Cadastro'
 import Carrinho from './pages/Carrinho'
@@ -27,6 +28,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/cadastro" element={<Cadastro />} />
         <Route path="/jogos/:id" element={<DetalheJogo />} />
+        <Route path="/jogos/:id/sinopse" element={<SinopseJogo />} />
 
         {/* Compras: exigem sessao (sem login, vai ao Login e volta depois) */}
         <Route
@@ -92,6 +94,16 @@ function App() {
           path="/admin/minha-senha"
           element={
             <RotaProtegida apenasAdministrador>
+              <AlterarMinhaSenha />
+            </RotaProtegida>
+          }
+        />
+
+        {/* Troca de senha do cliente */}
+        <Route
+          path="/minha-senha"
+          element={
+            <RotaProtegida>
               <AlterarMinhaSenha />
             </RotaProtegida>
           }
